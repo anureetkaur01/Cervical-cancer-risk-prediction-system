@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cervical Cancer Risk Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-microscope"></i>
+                <h1>Cervical Cancer <span class="sub-logo">Risk Prediction System</span></h1>
+            </div>
+            <p>Empowering healthcare with advanced Machine Learning diagnostics.</p>
+        </header>
+
+        <main>
+
+
+            {% if prediction_text %}
+            <section class="result-card {{ risk_class }}">
+                <div class="result-header">
+                    <i class="fas {% if risk_class == 'high-risk' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %}"></i>
+                    <h2>{{ prediction_text }}</h2>
+                </div>
+                <div class="probability-box">
+                    <p>Calculated Risk Probability</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="--width: {{ probability or 0 }}%; width: var(--width);"></div>
+                    </div>
+                    <span class="prob-value">{{ probability }}% Risk Confidence</span>
+                </div>
+                <a href="/" class="btn secondary">New Assessment</a>
+            </section>
+            {% endif %}
+
+            {% if error %}
+            <section class="error-msg">
+                <i class="fas fa-times-circle"></i>
+                <p>Error processing input: {{ error }}</p>
+            </section>
+            {% endif %}
+
+            <form action="/predict" method="POST" class="assessment-form">
+                <div class="form-section">
+                    <h4><i class="fas fa-user"></i> Demographics & Lifestyle</h4>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="Age">Age</label>
+                            <input type="number" step="any" id="Age" name="Age" placeholder="Years (e.g. 35)" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Number of sexual partners">Sexual Partners</label>
+                            <input type="number" step="any" id="Number of sexual partners" name="Number of sexual partners" placeholder="Count" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="First sexual intercourse">First Intercourse</label>
+                            <input type="number" step="any" id="First sexual intercourse" name="First sexual intercourse" placeholder="Age" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Num of pregnancies">Pregnancies</label>
+                            <input type="number" step="any" id="Num of pregnancies" name="Num of pregnancies" placeholder="Count" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Smokes">Smokes (0 or 1)</label>
+                            <input type="number" step="1" min="0" max="1" id="Smokes" name="Smokes" placeholder="0=No, 1=Yes" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Smokes (years)">Smoking Years</label>
+                            <input type="number" step="any" id="Smokes (years)" name="Smokes (years)" placeholder="Years" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Smokes (packs/year)">Packs per Year</label>
+                            <input type="number" step="any" id="Smokes (packs/year)" name="Smokes (packs/year)" placeholder="Count" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4><i class="fas fa-pills"></i> Medical History (Contraceptives & Devices)</h4>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="Hormonal Contraceptives">Hormonal Contraceptives (0/1)</label>
+                            <input type="number" step="1" min="0" max="1" id="Hormonal Contraceptives" name="Hormonal Contraceptives" placeholder="0=No, 1=Yes" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Hormonal Contraceptives (years)">Contraceptive Years</label>
+                            <input type="number" step="any" id="Hormonal Contraceptives (years)" name="Hormonal Contraceptives (years)" placeholder="Years" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="IUD">IUD (0/1)</label>
+                            <input type="number" step="1" min="0" max="1" id="IUD" name="IUD" placeholder="0=No, 1=Yes" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="IUD (years)">IUD Years</label>
+                            <input type="number" step="any" id="IUD (years)" name="IUD (years)" placeholder="Years" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4><i class="fas fa-virus"></i> Medical History (STDs)</h4>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="STDs">STDs (0/1)</label>
+                            <input type="number" step="1" min="0" max="1" id="STDs" name="STDs" placeholder="0=No, 1=Yes" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="STDs (number)">Number of STDs</label>
+                            <input type="number" step="any" id="STDs (number)" name="STDs (number)" placeholder="Count" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="STDs:condylomatosis">Condylomatosis</label>
+                            <input type="number" step="1" min="0" max="1" id="STDs:condylomatosis" name="STDs:condylomatosis" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="STDs:syphilis">Syphilis</label>
+                            <input type="number" step="1" min="0" max="1" id="STDs:syphilis" name="STDs:syphilis" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="STDs:genital herpes">Genital Herpes</label>
+                            <input type="number" step="1" min="0" max="1" id="STDs:genital herpes" name="STDs:genital herpes" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="STDs:HIV">HIV</label>
+                            <input type="number" step="1" min="0" max="1" id="STDs:HIV" name="STDs:HIV" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="STDs:HPV">HPV</label>
+                            <input type="number" step="1" min="0" max="1" id="STDs:HPV" name="STDs:HPV" placeholder="0/1" required>
+                        </div>
+                        <!-- Consolidating rare STDs into labels or keeping them for completeness -->
+                        <div class="input-group">
+                            <label for="STDs: Number of diagnosis">STD Diagnoses Count</label>
+                            <input type="number" step="any" id="STDs: Number of diagnosis" name="STDs: Number of diagnosis" placeholder="Count" required>
+                        </div>
+                        {% for feature in features %}
+                        {% if feature not in ['Age', 'Number of sexual partners', 'First sexual intercourse', 'Num of pregnancies', 'Smokes', 'Smokes (years)', 'Smokes (packs/year)', 'Hormonal Contraceptives', 'Hormonal Contraceptives (years)', 'IUD', 'IUD (years)', 'STDs', 'STDs (number)', 'STDs:condylomatosis', 'STDs:syphilis', 'STDs:genital herpes', 'STDs:HIV', 'STDs:HPV', 'STDs: Number of diagnosis', 'Dx:Cancer', 'Dx:CIN', 'Dx:HPV', 'Dx', 'Hinselmann', 'Schiller', 'Citology'] and feature.startswith('STDs:') %}
+                        <div class="input-group">
+                            <label for="{{ feature }}">{{ feature.split(':')[-1]|title }}</label>
+                            <input type="number" step="1" min="0" max="1" id="{{ feature }}" name="{{ feature }}" placeholder="0/1" required>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4><i class="fas fa-file-medical-alt"></i> Diagnostic Records & Previous Screenings</h4>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="Dx:Cancer">Dx: Cancer</label>
+                            <input type="number" step="1" min="0" max="1" id="Dx:Cancer" name="Dx:Cancer" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Dx:CIN">Dx: CIN</label>
+                            <input type="number" step="1" min="0" max="1" id="Dx:CIN" name="Dx:CIN" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Dx:HPV">Dx: HPV</label>
+                            <input type="number" step="1" min="0" max="1" id="Dx:HPV" name="Dx:HPV" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Dx">Dx: Generic</label>
+                            <input type="number" step="1" min="0" max="1" id="Dx" name="Dx" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Hinselmann">Hinselmann Test</label>
+                            <input type="number" step="1" min="0" max="1" id="Hinselmann" name="Hinselmann" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Schiller">Schiller Test</label>
+                            <input type="number" step="1" min="0" max="1" id="Schiller" name="Schiller" placeholder="0/1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="Citology">Citology Test</label>
+                            <input type="number" step="1" min="0" max="1" id="Citology" name="Citology" placeholder="0/1" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="disclaimer-compact">
+                    <i class="fas fa-user-md"></i>
+                    <p><strong>Information Note:</strong> This prediction is based on machine learning and should not replace professional medical advice. Always consult with a healthcare professional for clinical decisions.</p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn primary">Run Diagnostics</button>
+                    <button type="reset" class="btn secondary">Reset Form</button>
+                </div>
+            </form>
+        </main>
+
+        <footer>
+            <div class="footer-content">
+                <p>&copy; 2026 MedPredict Healthcare AI. Advanced Cancer Diagnostics Research.</p>
+                <p class="footer-note">Developed for muJ ML Lab | Project Cervical Risk</p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
